@@ -1,0 +1,15 @@
+--- a/fs/overlayfs/export.c
++++ b/fs/overlayfs/export.c
+@@ -452,9 +452,15 @@ static int ovl_dentry_to_fid(struct ovl_fs *ofs, struct inode *inode,
+ 	if (enc_lower < 0)
+ 		goto fail;
+ 
++	/* Real inode may be gone if the overlay was unmounted */
++	if (!(enc_lower ? ovl_inode_lower(inode) : ovl_inode_upper(inode))) {
++		err = -ESTALE;
++		goto fail;
++	}
++
+ 	/* Encode an upper or lower file handle */
+ 	fh = ovl_encode_real_fh(ofs, enc_lower ? ovl_inode_lower(inode) :
+ 				ovl_inode_upper(inode), !enc_lower);
