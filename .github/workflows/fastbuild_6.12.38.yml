@@ -409,8 +409,10 @@ jobs:
           patch -p1 -F 3 < cve-2025-40237-fsnotify-6.12.patch
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/ovl-encode-null-guards-6.12.patch
           patch -p1 -F 3 < ovl-encode-null-guards-6.12.patch
-          cat ./fs/notify/fdinfo.c
-          ls ./fs/notify/fdinfo.c
+          echo "fs/overlayfs/export.c"
+          cat ./fs/overlayfs/export.c
+          echo "./fs/overlayfs/copy_up.c"
+          cat ./fs/overlayfs/copy_up.c
           
       - name: 启用网络功能增强优化配置
         if: inputs.better_net
