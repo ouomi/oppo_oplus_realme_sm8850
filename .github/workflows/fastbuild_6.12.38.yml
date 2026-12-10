@@ -611,12 +611,14 @@ jobs:
           cd kernel_workspace/common
           # 223344
           
-          echo "=== ovl_get_trap_inode ==="
-          grep -rn 'ovl_get_trap_inode' fs/overlayfs/ || true
-          echo "=== ovl_lookup_trap_inode ==="
-          grep -rn 'ovl_lookup_trap_inode' fs/overlayfs/ || true
-          echo "=== ovl_setup_trap ==="
-          grep -rn 'ovl_setup_trap' fs/overlayfs/ || true
+          # export.c：选择编码层，以及实际执行编码
+          grep -n -E 'ovl_check_encode_origin|ovl_dentry_to_fid' fs/overlayfs/export.c
+
+          # copy_up.c：发生 NULL dereference 的函数
+          grep -n 'ovl_encode_real_fh' fs/overlayfs/copy_up.c
+
+          # util.c：获取 upper/lower backing inode 的实现
+          grep -n -E 'ovl_inode_upper|ovl_inode_lower' fs/overlayfs/util.c
           
           exit 1
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfakestat.so
