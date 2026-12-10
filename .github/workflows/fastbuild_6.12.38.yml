@@ -610,8 +610,9 @@ jobs:
           
           cd kernel_workspace/common
           # 223344
-          sed -n '514,565p' fs/overlayfs/inode.c
-          git diff -- fs/overlayfs
+          #sed -n '514,565p' fs/overlayfs/inode.c
+          echo "git diff -- ../fs/overlayfs"
+          git diff -- ../fs/overlayfs
           exit 1
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfakestat.so
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfaketimeMT.so
