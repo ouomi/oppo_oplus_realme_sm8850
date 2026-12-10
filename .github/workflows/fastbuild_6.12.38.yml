@@ -611,8 +611,8 @@ jobs:
           cd kernel_workspace/common
           # 223344
           cd ..
-          echo "git diff -- common/fs/overlayfs"
-          git diff -- common/fs/overlayfs
+          echo "223344"
+          sed -n '/static bool ovl_verify_inode/,/^}/p' common/fs/overlayfs/inode.c
           exit 1
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfakestat.so
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfaketimeMT.so
