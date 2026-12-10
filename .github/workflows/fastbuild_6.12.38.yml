@@ -409,9 +409,6 @@ jobs:
           patch -p1 -F 3 < cve-2025-40237-fsnotify-6.12.patch
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/ovl-encode-null-guards-6.12.patch
           patch -p1 -F 3 < ovl-encode-null-guards-6.12.patch
-          echo "fs/overlayfs/inode.c"
-          cat ./fs/overlayfs/inode.c
-          exit 1
           
       - name: 启用网络功能增强优化配置
         if: inputs.better_net
@@ -612,6 +609,10 @@ jobs:
           echo "sloppiness = file_stat_matches,include_file_ctime,include_file_mtime,pch_defines,file_macro,time_macros" >> "$CCACHE_DIR/ccache.conf"
           
           cd kernel_workspace/common
+          # 223344
+          sed -n '514,565p' fs/overlayfs/inode.c
+          git diff -- fs/overlayfs
+          exit 1
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfakestat.so
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfaketimeMT.so
           chmod 777 ./*.so
