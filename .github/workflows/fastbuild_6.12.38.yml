@@ -409,14 +409,8 @@ jobs:
           patch -p1 -F 3 < cve-2025-40237-fsnotify-6.12.patch
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/ovl-encode-null-guards-6.12.patch
           patch -p1 -F 3 < ovl-encode-null-guards-6.12.patch
-          echo "fs/overlayfs/overlayfs.h"
-          cat ./fs/overlayfs/overlayfs.h
-          echo "fs/overlayfs/ovl_entry.h"
-          cat ./fs/overlayfs/ovl_entry.h
-          echo "fs/overlayfs/util.c"
-          cat ./fs/overlayfs/util.c
-          echo "fs/overlayfs/super.c"
-          cat ./fs/overlayfs/super.c  
+          echo "fs/overlayfs/inode.c"
+          cat ./fs/overlayfs/inode.c
           exit 1
           
       - name: 启用网络功能增强优化配置
