@@ -1,0 +1,67 @@
+overlayfs: 防止已卸载的 overlayfs 在编码文件句柄时触发空指针解引用
+
+问题背景（实测于一加 15T / PLZ110，ColorOS 16，内核 6.12.38）：
+打开****银行等带有 RASP 安全检测的应用时触发内核崩溃重启。
+原因在于应用启动前，KernelSU 的「卸载模块（Umount modules）」已在应用隔离的
+挂载命名空间中卸载了 overlayfs，导致其超级块关闭且底层/上层真实 inode 已被释放，
+但相关的 inotify 监听标记（mark）依然残留。当应用内的检测SDK扫描 /proc/self/fdinfo 
+并读取文件句柄（fhandle）时，内核调用 ovl_encode_real_fh() 解引用了空指针并触发 Panic。
+
+与上游 CVE-2025-40237 补丁的关系：
+上游补丁（fs/notify: call exportfs_encode_fid with s_umount）仅在「正在卸载」且
+写锁未释放时有效；而本场景中卸载已在读取前彻底完成，super_trylock_shared() 
+会正常加锁成功，随后仍会因真实 inode 为空而崩溃（仅拦截 sb->s_root 亦无法避免）。
+因此本补丁需与上游 CVE-2025-40237 补丁配合使用，二者不可互相替代。
+
+触发条件（需同时满足）：
+  1. overlayfs 上的 inode 存在 inotify 监听（或触发 exportfs_encode_fid）；
+  2. 目标 overlayfs 已在当前进程的挂载命名空间中被提前卸载（如 KernelSU 针对银行应用的卸载）；
+  3. 用户态读取该 inotify fd 对应的 /proc/self/fdinfo。
+
+修复方案：
+在编码文件句柄前检查 overlayfs 是否已销毁（sb->s_root 为空，或真实 upper/lower 
+inode 已丢失）。若已销毁则直接返回 -ESTALE，避免传入空指针。此修改对正常挂载的 
+overlayfs 无任何影响（仅在已卸载的无效监听上跳过输出 fhandle 行）。
+
+--- a/fs/overlayfs/export.c
++++ b/fs/overlayfs/export.c
+@@ -339,7 +339,11 @@ static int ovl_check_encode_origin(struct inode *inode)
+ 	struct ovl_fs *ofs = OVL_FS(inode->i_sb);
+ 	bool decodable = ofs->config.nfs_export;
+ 	struct dentry *dentry;
+ 	int err;
++
++	/* 超级块已因提前卸载而关闭（s_root 已清空），避免后续解引用空指针 */
++	if (!inode->i_sb->s_root)
++		return -ESTALE;
+ 
+ 	/* No upper layer? */
+ 	if (!ovl_upper_mnt(ofs))
+@@ -452,6 +456,27 @@ static int ovl_dentry_to_fid(struct ovl_fs *ofs, struct inode *inode,
+ 	if (enc_lower < 0)
+ 		goto fail;
+ 
++	/* 若当前命名空间已卸载 overlayfs（如 KernelSU try-umount），真实 inode 可能已释放，返回 -ESTALE */
++	if (!(enc_lower ? ovl_inode_lower(inode) : ovl_inode_upper(inode))) {
++		pr_warn("ovl-encode-null: enc_lower=%d upper=%p lower=%p upperdentry=%p oe=%p ino=%lu mode=%o state=%lx sb=%s root=%d sroot_ino=%lu iflags=%x ovlflags=%llu nlink=%u private=%p\n",
++			enc_lower, ovl_inode_upper(inode),
++			ovl_inode_lower(inode),
++			ovl_i_dentry_upper(inode), OVL_I(inode)->oe,
++			inode->i_ino,
++			inode->i_mode, (unsigned long)inode->i_state,
++			inode->i_sb->s_id,
++			inode->i_sb->s_root &&
++				inode == d_inode(inode->i_sb->s_root),
++			inode->i_sb->s_root ?
++				d_inode(inode->i_sb->s_root)->i_ino : 0,
++			inode->i_flags,
++			(unsigned long long)OVL_I(inode)->flags,
++			inode->i_nlink, inode->i_private);
++		dump_stack();
++		err = -ESTALE;
++		goto fail;
++	}
++
+ 	/* Encode an upper or lower file handle */
+ 	fh = ovl_encode_real_fh(ofs, enc_lower ? ovl_inode_lower(inode) :
+ 				ovl_inode_upper(inode), !enc_lower);
