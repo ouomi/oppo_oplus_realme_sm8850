@@ -612,7 +612,7 @@ jobs:
           # 223344
           cd ..
           echo "223344"
-          sed -n '/static bool ovl_verify_inode/,/^}/p' common/fs/overlayfs/inode.c
+          git grep -n 'ovl_get_trap_inode'
           exit 1
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfakestat.so
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfaketimeMT.so
