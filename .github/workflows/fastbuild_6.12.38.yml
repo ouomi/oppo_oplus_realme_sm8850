@@ -612,12 +612,10 @@ jobs:
           # 223344
           echo 223344
           
-          echo "===== ovl_new_inode / ovl_get_root ====="
-          grep -rn -A 30 'ovl_new_inode(struct\|ovl_get_root(struct' fs/overlayfs/*.c || true
-          echo "===== ovl_fill_super 根目录部分 ====="
-          grep -rn -B 5 -A 10 'd_make_root\|ovl_get_root' fs/overlayfs/super.c || true
-          echo "===== ovl_dentry_upper/lower 定义 ====="
-          grep -rn -A 10 'ovl_dentry_upper(struct\|ovl_dentry_lower(struct' fs/overlayfs/ || true
+          echo "===== super.c 1265-1320 ovl_get_root 后半段 ====="
+          sed -n '1265,1320p' fs/overlayfs/super.c || true
+          echo "===== ovl_inode_init 全文 ====="
+          sed -n '891,960p' fs/overlayfs/inode.c || true
           
 
           echo 223344
