@@ -611,20 +611,16 @@ jobs:
           cd kernel_workspace/common
           # 223344
           
-          echo "===== fdinfo.c 全文 ====="
-          cat -n fs/notify/fdinfo.c || true
-          echo "===== export.c 100-300 ====="
-          sed -n '100,300p' fs/overlayfs/export.c || true
-          echo "===== copy_up.c 430-530 ====="
-          sed -n '430,530p' fs/overlayfs/copy_up.c || true
-          echo "===== ovl_inode_upper/lower 定义 ====="
-          grep -rn -A 12 'ovl_inode_upper(struct\|ovl_inode_lower(struct' fs/overlayfs/ || true
-          echo "===== inode.c trap/iget 1120-1220 ====="
-          sed -n '1120,1220p' fs/overlayfs/inode.c || true
-          echo "===== overlayfs 里的 susfs/oplus 改动痕迹 ====="
-          grep -rni 'susfs\|oplus' fs/overlayfs/ || true
-          echo "===== 判空补丁是否进了 export.c ====="
-          grep -n 'ESTALE' fs/overlayfs/export.c || true
+          echo "===== fdinfo.c 34-134 ====="
+          sed -n '34,134p' fs/notify/fdinfo.c || true
+          echo "===== ovl_i_dentry_upper / ovl_lowerpath / ovl_inode_init ====="
+          grep -rn -B 2 -A 12 'ovl_i_dentry_upper(struct\|ovl_lowerpath(struct\|ovl_inode_init(struct' fs/overlayfs/ || true
+          echo "===== inode.c 1220-1360 ovl_get_inode 后续 ====="
+          sed -n '1220,1360p' fs/overlayfs/inode.c || true
+          echo "===== ovl_get_inode 调用点 ====="
+          grep -rn 'ovl_get_inode\|ovl_new_inode' fs/overlayfs/*.c || true
+          echo "===== 补丁残留 rej/orig ====="
+          find fs/overlayfs fs/notify -name '*.rej' -o -name '*.orig' || true
           
           exit 1
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfakestat.so
