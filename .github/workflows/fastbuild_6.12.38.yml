@@ -611,16 +611,16 @@ jobs:
           cd kernel_workspace/common
           # 223344
           
-          echo "===== fdinfo.c 34-134 ====="
-          sed -n '34,134p' fs/notify/fdinfo.c || true
-          echo "===== ovl_i_dentry_upper / ovl_lowerpath / ovl_inode_init ====="
-          grep -rn -B 2 -A 12 'ovl_i_dentry_upper(struct\|ovl_lowerpath(struct\|ovl_inode_init(struct' fs/overlayfs/ || true
-          echo "===== inode.c 1220-1360 ovl_get_inode 后续 ====="
-          sed -n '1220,1360p' fs/overlayfs/inode.c || true
-          echo "===== ovl_get_inode 调用点 ====="
-          grep -rn 'ovl_get_inode\|ovl_new_inode' fs/overlayfs/*.c || true
-          echo "===== 补丁残留 rej/orig ====="
-          find fs/overlayfs fs/notify -name '*.rej' -o -name '*.orig' || true
+          echo "===== __upperdentry / oi->oe 赋值点 ====="
+          grep -rn '__upperdentry\s*=\|oi->oe\s*=\|->oe =' fs/overlayfs/*.c || true
+          echo "===== ovl_upperdentry_dereference / ovl_lowerstack 定义 ====="
+          grep -rn -A 8 'ovl_upperdentry_dereference(struct\|ovl_lowerstack(struct' fs/overlayfs/ || true
+          echo "===== evict/destroy inode ====="
+          grep -rn -A 20 'ovl_evict_inode(struct\|ovl_destroy_inode(struct' fs/overlayfs/*.c || true
+          echo "===== util.c 920-990 ====="
+          sed -n '920,990p' fs/overlayfs/util.c || true
+          echo "===== ovl_lookup_trap_inode 调用点 ====="
+          grep -rn 'ovl_lookup_trap_inode' fs/overlayfs/*.c || true
           
           exit 1
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfakestat.so
