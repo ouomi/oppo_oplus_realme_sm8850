@@ -407,8 +407,8 @@ jobs:
           patch -p1 -F 3 < cve-2026-43499-rtmutex-6.12.patch
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/cve-2025-40237-fsnotify-6.12.patch
           patch -p1 -F 3 < cve-2025-40237-fsnotify-6.12.patch
-          wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/ovl-encode-null-diag-6.12.patch
-          patch -p1 -F 3 < ovl-encode-null-diag-6.12.patch
+          wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/ovl-encode-null-diag2-6.12.patch
+          patch -p1 -F 3 < ovl-encode-null-diag2-6.12.patch
           
       - name: 启用网络功能增强优化配置
         if: inputs.better_net
