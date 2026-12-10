@@ -612,14 +612,10 @@ jobs:
           # 223344
           echo 223344
           
-          echo "===== super.c 1265-1320 ovl_get_root 后半段 ====="
-          sed -n '1265,1320p' fs/overlayfs/super.c || true
-          echo "===== ovl_inode_init 全文 ====="
-          sed -n '891,960p' fs/overlayfs/inode.c || true
           
 
           echo 223344
-          exit 1
+          #exit 1
           
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfakestat.so
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfaketimeMT.so
