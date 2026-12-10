@@ -160,12 +160,6 @@ jobs:
             sed -i '$i res=$(echo "$res" | sed '\''s/-dirty//g'\'')' "$f"
           done
 
-          echo 223322
-          cat common/fs/overlayfs/export.c
-          echo 223322
-
-          exit 1
-
       - name: 配置ccache目录
         run: |
           echo "CCACHE_DIR=$HOME/.ccache_${{ env.KERNEL_VERSION }}.${{ env.SUB_VERSION }}" >> $GITHUB_ENV
@@ -413,8 +407,8 @@ jobs:
           patch -p1 -F 3 < cve-2026-43499-rtmutex-6.12.patch
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/cve-2025-40237-fsnotify-6.12.patch
           patch -p1 -F 3 < cve-2025-40237-fsnotify-6.12.patch
-          wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/ovl-encode-null-diag3-6.12.patch
-          patch -p1 -F 3 < ovl-encode-null-diag3-6.12.patch
+          wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch/ovl-hybridmount-fabricated-inode-6.12.patch
+          patch -p1 -F 3 < ovl-hybridmount-fabricated-inode-6.12.patch
           
       - name: 启用网络功能增强优化配置
         if: inputs.better_net
