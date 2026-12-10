@@ -1,0 +1,43 @@
+overlayfs: reject file handle encoding for synthetic inodes
+
+HybridMount's VFS backend can expose fabricated directory inodes on an
+OverlayFS superblock. Such inodes have neither an upper nor a lower backing
+inode, but still reach OverlayFS export operations through fsnotify fdinfo.
+
+ovl_check_encode_origin() selects the layer whose real file handle must be
+encoded. Cache that selected inode and reject the operation with -ESTALE
+when it is absent, instead of passing NULL to ovl_encode_real_fh(). This
+preserves the existing upper/lower encoding policy for ordinary OverlayFS
+inodes and makes the selected inode consistent across validation and use.
+
+diff --git a/fs/overlayfs/export.c b/fs/overlayfs/export.c
+index 8290c0a..a44d118 100644
+--- a/fs/overlayfs/export.c
++++ b/fs/overlayfs/export.c
+@@ -235,6 +235,7 @@ static int ovl_dentry_to_fid(struct ovl_fs *ofs, struct inode *inode,
+ 			     u32 *fid, int buflen)
+ {
+ 	struct ovl_fh *fh = NULL;
++	struct inode *realinode;
+ 	int err, enc_lower;
+ 	int len;
+ 
+@@ -246,9 +247,16 @@ static int ovl_dentry_to_fid(struct ovl_fs *ofs, struct inode *inode,
+ 	if (enc_lower < 0)
+ 		goto fail;
+ 
++	/* Synthetic inodes may not have a real inode in the selected layer. */
++	realinode = enc_lower ? ovl_inode_lower(inode) :
++			    ovl_inode_upper(inode);
++	if (!realinode) {
++		err = -ESTALE;
++		goto fail;
++	}
++
+ 	/* Encode an upper or lower file handle */
+-	fh = ovl_encode_real_fh(ofs, enc_lower ? ovl_inode_lower(inode) :
+-				ovl_inode_upper(inode), !enc_lower);
++	fh = ovl_encode_real_fh(ofs, realinode, !enc_lower);
+ 	if (IS_ERR(fh))
+ 		return PTR_ERR(fh);
+ 
