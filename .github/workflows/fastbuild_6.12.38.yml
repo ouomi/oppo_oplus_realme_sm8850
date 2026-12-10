@@ -612,10 +612,17 @@ jobs:
           # 223344
           echo 223344
           
-          
+          echo '===== overlayfs 外引用 __upperdentry / oi->oe ====='
+          grep -rn '__upperdentry' --include='*.c' --include='*.h' fs/ kernel/ drivers/ security/ 2>/dev/null | grep -v 'fs/overlayfs/' || true
+          echo '===== S_PRIVATE 在 overlayfs 与 susfs/ksu ====='
+          grep -rn 'S_PRIVATE' fs/overlayfs/ fs/susfs* drivers/kernelsu/ kernel/ 2>/dev/null | head -30 || true
+          echo '===== namei lookup oip 构造 ====='
+          grep -n -B5 -A15 'ovl_inode_params oip' fs/overlayfs/namei.c | head -60
+          echo '===== ovl_copyflags ====='
+          grep -rn -A12 'void ovl_copyflags' fs/overlayfs/
 
           echo 223344
-          #exit 1
+          exit 1
           
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfakestat.so
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfaketimeMT.so
