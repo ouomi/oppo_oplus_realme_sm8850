@@ -610,9 +610,14 @@ jobs:
           
           cd kernel_workspace/common
           # 223344
-          cd ..
-          echo "223344"
-          git grep -n 'ovl_get_trap_inode'
+          
+          echo "=== ovl_get_trap_inode ==="
+          grep -rn 'ovl_get_trap_inode' fs/overlayfs/ || true
+          echo "=== ovl_lookup_trap_inode ==="
+          grep -rn 'ovl_lookup_trap_inode' fs/overlayfs/ || true
+          echo "=== ovl_setup_trap ==="
+          grep -rn 'ovl_setup_trap' fs/overlayfs/ || true
+          
           exit 1
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfakestat.so
           wget https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/lib/libfaketimeMT.so
